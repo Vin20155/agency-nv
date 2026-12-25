@@ -1,0 +1,92 @@
+# Agency.nv — Modern Digital Agency Website
+
+A complete full-stack digital agency platform featuring a decoupled **React (Vite + Tailwind CSS + Framer Motion)** frontend, a **Laravel 12 REST API** backend with **Laravel Sanctum** authentication, **MySQL** database, and a full **Admin Dashboard**.
+
+---
+
+## Project Structure
+
+```text
+agency-nv/
+├── frontend/                  # React.js (Vite) + Tailwind CSS v4
+│   ├── public/_redirects      # Cloudflare Pages SPA rewrite
+│   ├── vercel.json            # Vercel SPA rewrite
+│   ├── src/
+│   │   ├── components/        # Reusable UI components & AdminModal
+│   │   ├── context/           # AuthContext & SiteContext
+│   │   ├── hooks/             # useDocumentTitle SEO hook
+│   │   ├── layouts/           # PublicLayout & AdminLayout
+│   │   ├── pages/             # Public pages + pages/admin/ CRUD views
+│   │   ├── services/          # Axios API client with Sanctum bearer interceptor
+│   │   └── utils/             # Formatters & media URL helpers
+│   ├── .env.example
+│   ├── .env.production.example
+│   └── package.json
+│
+└── backend/                   # Laravel 12 REST API + Sanctum
+    ├── app/Http/Controllers/Api/
+    ├── app/Http/Middleware/EnsureAdmin.php
+    ├── app/Models/
+    ├── app/Support/MediaUpload.php
+    ├── database/migrations/
+    ├── database/seeders/
+    └── routes/api.php
+```
+
+---
+
+## Local Development Setup (Windows + Laragon)
+
+### 1. Backend (Laravel 12 + MySQL)
+
+```powershell
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure MySQL in `backend/.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=agency_db
+DB_USERNAME=root
+DB_PASSWORD=YOUR_MYSQL_PASSWORD
+```
+
+Then run:
+
+```powershell
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --port=8000
+```
+
+### 2. Frontend (React + Vite)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+---
+
+## Production Hosting (Free Combo 1)
+
+- **Frontend:** Vercel or Cloudflare Pages (`Root Directory: frontend`, `Build Command: npm run build`, `Output Directory: dist`)
+- **Backend + MySQL:** Alwaysdata Free (PHP 8.3/8.4 + MySQL, Document root: `backend/public`)
+- **Environment Variables:**
+  - Frontend: `VITE_API_BASE_URL`, `VITE_STORAGE_URL`
+  - Backend: `APP_ENV=production`, `APP_DEBUG=false`, `DB_*`, `CORS_ALLOWED_ORIGINS`
+
+---
+
+## Security Reminder
+
+Change the default seeded admin password before publishing to production.
