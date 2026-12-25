@@ -44,6 +44,26 @@ export function ProjectDetailPage() {
 
   const techs = parseListField(project.technologies);
 
+  const inferProjectType = () => {
+    const text = `${project.category?.name || ''} ${project.industry || ''} ${project.title || ''}`.toLowerCase();
+    if (text.includes('mobile') || text.includes('flutter') || text.includes('dart')) return 'Mobile Application';
+    if (text.includes('e-commerce') || text.includes('ecommerce') || text.includes('commerce')) return 'E-commerce Platform';
+    if (text.includes('ui') || text.includes('ux') || text.includes('design')) return 'UI/UX Design';
+    if (text.includes('mvp') || text.includes('startup')) return 'Startup MVP';
+    if (text.includes('corporate') || text.includes('business website')) return 'Business / Corporate Website';
+    if (text.includes('maintenance') || text.includes('support')) return 'Maintenance & Support';
+    if (text.includes('transformation') || text.includes('network') || text.includes('pos') || text.includes('erp')) return 'Digital Transformation';
+    return 'Custom Web Application';
+  };
+
+  const bookingType = inferProjectType();
+  const bookingParams = new URLSearchParams({
+    project: project.title,
+    type: bookingType,
+  });
+  if (project.category?.name) bookingParams.set('category', project.category.name);
+  if (techs.length > 0) bookingParams.set('tech', techs.slice(0, 5).join(', '));
+
   return (
     <div className="bg-white pt-28 pb-24 sm:pt-36">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -162,7 +182,18 @@ export function ProjectDetailPage() {
                   </a>
                 )}
                 <Link
-                  to="/book-call"
+                  to={`/book-call?${bookingParams.toString()}`}
+                  state={{
+                    project: {
+                      title: project.title,
+                      slug: project.slug,
+                      category: project.category?.name || '',
+                      industry: project.industry || '',
+                      technologies: techs,
+                      project_type: bookingType,
+                      summary: project.summary || '',
+                    },
+                  }}
                   className="inline-flex w-full items-center justify-center rounded-full bg-[#2786E8] px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-[#1B6BC4]"
                 >
                   Build Something Similar
