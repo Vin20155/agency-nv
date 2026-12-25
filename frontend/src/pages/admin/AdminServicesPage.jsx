@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { ServiceIcon } from '../../components/ServiceIcon';
@@ -29,6 +30,7 @@ export function AdminServicesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const toast = useToast();
 
   useDocumentTitle('Manage Services — Agency.nv Admin');
 
@@ -80,13 +82,17 @@ export function AdminServicesPage() {
       };
       if (editing) {
         await api.put(`/admin/services/${editing.id}`, payload);
+        toast.success('Service updated.');
       } else {
         await api.post('/admin/services', payload);
+        toast.success('Service created.');
       }
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -95,6 +101,7 @@ export function AdminServicesPage() {
   const handleDelete = async (item) => {
     if (!window.confirm(`Delete service "${item.title}"?`)) return;
     await api.delete(`/admin/services/${item.id}`);
+    toast.success('Service deleted.');
     await load();
   };
 

@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
+import { ToastProvider } from './context/ToastContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
@@ -39,9 +41,11 @@ function LoadingFallback() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SiteProvider>
-        <BrowserRouter>
+    <LanguageProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <SiteProvider>
+            <BrowserRouter>
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
               {/* Public Website */}
@@ -85,8 +89,10 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-        </BrowserRouter>
-      </SiteProvider>
-    </AuthProvider>
+            </BrowserRouter>
+          </SiteProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </LanguageProvider>
   );
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\DiscoveryBooking;
+use App\Support\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,6 +33,8 @@ class DiscoveryBookingController extends Controller
             ...$validated,
             'status' => 'pending',
         ]);
+
+        TelegramNotifier::notifyBooking($validated);
 
         return response()->json([
             'message' => 'Your discovery call request has been submitted with status Pending.',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Support\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,6 +31,8 @@ class ContactMessageController extends Controller
             ...$validated,
             'status' => 'new',
         ]);
+
+        TelegramNotifier::notifyContact($validated);
 
         return response()->json([
             'message' => 'Thank you! Your message has been received. Our team will respond shortly.',

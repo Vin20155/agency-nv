@@ -4,12 +4,14 @@ import { Plus, Trash2, CheckCircle2, Lock } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useSite } from '../../context/SiteContext';
+import { useToast } from '../../context/ToastContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { extractApiError } from '../../utils/formatters';
 
 export function AdminSettingsPage() {
   const { logout } = useAuth();
   const { refreshSite } = useSite();
+  const toast = useToast();
   const navigate = useNavigate();
   const [settings, setSettings] = useState({});
   const [socials, setSocials] = useState([]);
@@ -42,6 +44,7 @@ export function AdminSettingsPage() {
     await api.post('/admin/settings', fd);
     setLogoFile(null);
     setSaved(true);
+    toast.success('Website settings saved.');
     await refreshSite();
     await load();
   };
@@ -51,6 +54,7 @@ export function AdminSettingsPage() {
     if (!newSocial.platform.trim() || !newSocial.url.trim()) return;
     await api.post('/admin/social-links', newSocial);
     setNewSocial({ platform: '', url: '' });
+    toast.success('Social link added.');
     await refreshSite();
     await load();
   };

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Briefcase,
@@ -16,6 +16,7 @@ import {
   X,
   ExternalLink,
 } from 'lucide-react';
+import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { BrandLogo } from '../components/BrandLogo';
@@ -28,8 +29,8 @@ const SIDEBAR_ITEMS = [
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/testimonials', label: 'Testimonials', icon: MessageSquareQuote },
   { to: '/admin/clients', label: 'Clients', icon: Building2 },
-  { to: '/admin/messages', label: 'Contact Messages', icon: Mail },
-  { to: '/admin/bookings', label: 'Discovery Bookings', icon: CalendarClock },
+  { to: '/admin/messages', label: 'Contact Messages', icon: Mail, badgeKey: 'new_messages' },
+  { to: '/admin/bookings', label: 'Discovery Bookings', icon: CalendarClock, badgeKey: 'pending_bookings' },
   { to: '/admin/settings', label: 'Website Settings', icon: Settings },
 ];
 
@@ -37,7 +38,25 @@ export function AdminLayout() {
   const { user, logout } = useAuth();
   const { settings } = useSite();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [badges, setBadges] = useState({ new_messages: 0, pending_bookings: 0 });
+
+  const refreshBadges = useCallback(async () => {
+    try {
+      const { data } = await api.get('/admin/dashboard');
+      setBadges({
+        new_messages: data?.totals?.new_messages ?? 0,
+        pending_bookings: data?.totals?.pending_bookings ?? 0,
+      });
+    } catch {
+      // Keep previous badge counts if request fails
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshBadges();
+  }, [location.pathname, refreshBadges]);
 
   const handleLogout = async () => {
     await logout();
@@ -60,24 +79,34 @@ export function AdminLayout() {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {SIDEBAR_ITEMS.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            onClick={() => setSidebarOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition ${
-                isActive
-                  ? 'bg-[#EAF4FF] text-[#2786E8]'
-                  : 'text-[#525A66] hover:bg-[#F8FAFC] hover:text-[#101828]'
-              }`
-            }
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+        {SIDEBAR_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
+          const count = badgeKey ? badges[badgeKey] : 0;
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition ${
+                  isActive
+                    ? 'bg-[#EAF4FF] text-[#2786E8]'
+                    : 'text-[#525A66] hover:bg-[#F8FAFC] hover:text-[#101828]'
+                }`
+              }
+            >
+              <span className="flex items-center gap-3">
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
+              </span>
+              {count > 0 && (
+                <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
+            </NavLink>
+          );
+        })}
       </nav>
 
       <div className="border-t border-[#E5EAF0] p-3">
@@ -143,7 +172,7 @@ export function AdminLayout() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <Outlet context={{ refreshBadges }} />
         </main>
       </div>
     </div>

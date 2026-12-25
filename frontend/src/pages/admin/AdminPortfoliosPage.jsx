@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -34,6 +35,7 @@ export function AdminPortfoliosPage() {
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const toast = useToast();
 
   useDocumentTitle('Manage Portfolio — Agency.nv Admin');
 
@@ -98,13 +100,17 @@ export function AdminPortfoliosPage() {
       if (editing) {
         fd.append('_method', 'PUT');
         await api.post(`/admin/portfolios/${editing.id}`, fd);
+        toast.success('Project updated.');
       } else {
         await api.post('/admin/portfolios', fd);
+        toast.success('Project created.');
       }
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -113,6 +119,7 @@ export function AdminPortfoliosPage() {
   const handleDelete = async (item) => {
     if (!window.confirm(`Delete project "${item.title}"?`)) return;
     await api.delete(`/admin/portfolios/${item.id}`);
+    toast.success('Project deleted.');
     await load();
   };
 

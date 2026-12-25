@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -25,6 +26,7 @@ export function AdminBlogPage() {
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const toast = useToast();
 
   useDocumentTitle('Manage Blog — Agency.nv Admin');
 
@@ -78,13 +80,17 @@ export function AdminBlogPage() {
       if (editing) {
         fd.append('_method', 'PUT');
         await api.post(`/admin/blog/${editing.id}`, fd);
+        toast.success('Article updated.');
       } else {
         await api.post('/admin/blog', fd);
+        toast.success('Article published.');
       }
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(extractApiError(err));
+      const msg = extractApiError(err);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -93,6 +99,7 @@ export function AdminBlogPage() {
   const handleDelete = async (post) => {
     if (!window.confirm(`Delete article "${post.title}"?`)) return;
     await api.delete(`/admin/blog/${post.id}`);
+    toast.success('Article deleted.');
     await load();
   };
 

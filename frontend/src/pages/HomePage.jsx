@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { useSite } from '../context/SiteContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { AvatarBadge } from '../components/AvatarBadge';
 import { BrandMark } from '../components/BrandMark';
@@ -48,6 +49,7 @@ const PROCESS_STEPS = [
 
 export function HomePage() {
   const { settings } = useSite();
+  const { lang, t } = useLanguage();
   const [services, setServices] = useState([]);
   const [activeServiceId, setActiveServiceId] = useState(null);
   const [portfolios, setPortfolios] = useState([]);
@@ -127,8 +129,9 @@ export function HomePage() {
               className="order-2 lg:order-1 lg:col-span-5 lg:mt-40"
             >
               <p className="max-w-sm text-[17px] leading-[1.65] text-[#5B6472] sm:text-[18px]">
-                {settings.hero_description ||
-                  'From launch to scale, we bring experience-led strategy, lean tech, and just the right structure to get it live.'}
+                {lang === 'kh'
+                  ? t.hero.description
+                  : settings.hero_description || t.hero.description}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -137,13 +140,13 @@ export function HomePage() {
                   className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-b from-[#3A95F2] to-[#2786E8] py-2.5 pl-2.5 pr-6 text-[14.5px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(39,134,232,0.65)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-10px_rgba(39,134,232,0.75)]"
                 >
                   <AvatarBadge size="sm" />
-                  <span>Book a Discovery Call</span>
+                  <span>{t.nav.bookCall}</span>
                 </Link>
                 <a
                   href="#work"
                   className="inline-flex items-center justify-center rounded-full border border-[#101828]/80 bg-white/85 px-6 py-3 text-[14.5px] font-semibold text-[#101828] backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#2786E8] hover:text-[#2786E8]"
                 >
-                  See Our Impact
+                  {t.hero.seeImpact}
                 </a>
               </div>
             </motion.div>
@@ -156,8 +159,8 @@ export function HomePage() {
               className="order-1 lg:order-2 lg:col-span-7 lg:self-start lg:pt-4"
             >
               <h1 className="font-display text-[38px] font-semibold leading-[1.09] tracking-[-0.032em] text-[#101828] sm:text-[50px] lg:text-[58px]">
-                We build websites, apps, and platforms —{' '}
-                <span className="text-[#2786E8]">user-first, outcome-driven.</span>
+                {t.hero.headlineStart}
+                <span className="text-[#2786E8]">{t.hero.headlineHighlight}</span>
               </h1>
             </motion.div>
           </div>
@@ -165,7 +168,7 @@ export function HomePage() {
           {/* Trusted Brands Band */}
           <div className="border-t border-[#2786E8]/10 py-10 sm:py-12">
             <p className="text-center text-[14.5px] font-medium text-[#647082]">
-              Brands we have work with
+              {t.hero.trustedBrands}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 sm:gap-x-14 lg:justify-between">
               {(clients.length > 0
@@ -195,20 +198,20 @@ export function HomePage() {
               <div className="lg:col-span-5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4FF] px-3.5 py-1 text-[12.5px] font-semibold text-[#2786E8]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Our Capabilities
+                  {t.sections.capabilitiesBadge}
                 </span>
                 <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#101828] sm:text-[42px]">
-                  Services for every stage of growth
+                  {t.sections.servicesTitle}
                 </h2>
                 <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-[#737B87]">
-                  Whether you are launching a venture from scratch or modernizing an established platform, our team plugs in with senior execution.
+                  {t.sections.servicesSubtitle}
                 </p>
                 <div className="mt-7">
                   <Link
                     to="/services"
                     className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#2786E8] transition hover:gap-3"
                   >
-                    Explore all services
+                    {t.sections.exploreServices}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -428,17 +431,17 @@ export function HomePage() {
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4FF] px-3.5 py-1 text-[12.5px] font-semibold text-[#2786E8]">
                   <Layers className="h-3.5 w-3.5" />
-                  Selected Portfolio
+                  {t.sections.portfolioBadge}
                 </span>
                 <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#101828] sm:text-[42px]">
-                  Selected work. Real impact.
+                  {t.sections.portfolioTitle}
                 </h2>
               </div>
               <Link
                 to="/work"
                 className="inline-flex items-center gap-2 rounded-full border border-[#E5EAF0] bg-white px-5 py-2.5 text-[14px] font-semibold text-[#101828] transition hover:border-[#2786E8] hover:text-[#2786E8]"
               >
-                View All Projects
+                {t.sections.viewAllProjects}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -515,10 +518,10 @@ export function HomePage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionReveal className="text-center">
             <span className="inline-flex items-center rounded-full bg-[#EAF4FF] px-3.5 py-1 text-[12.5px] font-semibold text-[#2786E8]">
-              How We Work
+              {t.sections.processBadge}
             </span>
             <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#101828] sm:text-[42px]">
-              From idea to launch.
+              {t.sections.processTitle}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-[15.5px] text-[#737B87]">
               A structured, transparent four-stage delivery process built for momentum and quality.
@@ -555,17 +558,17 @@ export function HomePage() {
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
               <div>
                 <span className="inline-flex items-center rounded-full bg-[#EAF4FF] px-3.5 py-1 text-[12.5px] font-semibold text-[#2786E8]">
-                  Insights & Articles
+                  {t.sections.insightsBadge}
                 </span>
                 <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#101828] sm:text-[42px]">
-                  Insights that move ideas forward.
+                  {t.sections.insightsTitle}
                 </h2>
               </div>
               <Link
                 to="/insights"
                 className="inline-flex items-center gap-2 rounded-full border border-[#E5EAF0] bg-white px-5 py-2.5 text-[14px] font-semibold text-[#101828] transition hover:border-[#2786E8] hover:text-[#2786E8]"
               >
-                Read All Insights
+                {t.sections.readAllInsights}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -629,10 +632,10 @@ export function HomePage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionReveal className="text-center">
             <span className="inline-flex items-center rounded-full bg-[#EAF4FF] px-3.5 py-1 text-[12.5px] font-semibold text-[#2786E8]">
-              Client Feedback
+              {t.sections.testimonialsBadge}
             </span>
             <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#101828] sm:text-[42px]">
-              What our clients say.
+              {t.sections.testimonialsTitle}
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-[14px] text-[#737B87]">
               Sample testimonials shown below can be customized anytime from the admin dashboard.
@@ -693,24 +696,24 @@ export function HomePage() {
 
               <div className="relative mx-auto max-w-2xl">
                 <h2 className="font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[44px]">
-                  Have an idea? Let’s build something great together.
+                  {t.sections.ctaTitle}
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-white/90">
-                  Let’s discuss your next digital product and turn your vision into reality with a focused, outcome-driven team.
+                  {t.sections.ctaSubtitle}
                 </p>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                   <Link
                     to="/book-call"
                     className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-[#101828] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#EAF4FF]"
                   >
-                    Start Your Project
+                    {t.sections.startProject}
                     <ArrowRight className="h-4 w-4 text-[#2786E8]" />
                   </Link>
                   <Link
                     to="/contact"
                     className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                   >
-                    Contact Us
+                    {t.nav.contact}
                   </Link>
                 </div>
               </div>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { Trash2, Eye } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -11,6 +13,8 @@ export function AdminBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [selected, setSelected] = useState(null);
   const [form, setForm] = useState({ status: 'pending', preferred_date: '', preferred_time: '', admin_notes: '' });
+  const toast = useToast();
+  const { refreshBadges } = useOutletContext() || {};
 
   useDocumentTitle('Discovery Bookings — Agency.nv Admin');
 
@@ -37,7 +41,9 @@ export function AdminBookingsPage() {
     if (!selected) return;
     await api.put(`/admin/bookings/${selected.id}`, form);
     setSelected(null);
+    toast.success('Booking updated successfully.');
     await load();
+    refreshBadges?.();
   };
 
   return (
@@ -94,7 +100,7 @@ export function AdminBookingsPage() {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <button onClick={() => openBooking(b)} className="rounded-lg p-2 text-[#525A66] hover:bg-[#EAF4FF] hover:text-[#2786E8]"><Eye className="h-4 w-4" /></button>
-                  <button onClick={async () => { await api.delete(`/admin/bookings/${b.id}`); load(); }} className="rounded-lg p-2 text-[#525A66] hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={async () => { await api.delete(`/admin/bookings/${b.id}`); toast.success('Booking deleted.'); await load(); refreshBadges?.(); }} className="rounded-lg p-2 text-[#525A66] hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                 </td>
               </tr>
             ))}

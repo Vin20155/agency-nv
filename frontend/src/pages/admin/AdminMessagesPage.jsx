@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { Trash2, Eye } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -11,6 +13,8 @@ export function AdminMessagesPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [selected, setSelected] = useState(null);
   const [notes, setNotes] = useState('');
+  const toast = useToast();
+  const { refreshBadges } = useOutletContext() || {};
 
   useDocumentTitle('Contact Messages — Agency.nv Admin');
 
@@ -28,6 +32,7 @@ export function AdminMessagesPage() {
     if (msg.status === 'new') {
       await api.put(`/admin/contact-messages/${msg.id}`, { status: 'read' });
       await load();
+      refreshBadges?.();
     }
   };
 
@@ -35,7 +40,9 @@ export function AdminMessagesPage() {
     if (!selected) return;
     await api.put(`/admin/contact-messages/${selected.id}`, { status, admin_notes: notes });
     setSelected({ ...selected, status, admin_notes: notes });
+    toast.success(`Message marked as ${status}.`);
     await load();
+    refreshBadges?.();
   };
 
   return (
@@ -85,7 +92,7 @@ export function AdminMessagesPage() {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <button onClick={() => openMessage(msg)} className="rounded-lg p-2 text-[#525A66] hover:bg-[#EAF4FF] hover:text-[#2786E8]"><Eye className="h-4 w-4" /></button>
-                  <button onClick={async () => { await api.delete(`/admin/contact-messages/${msg.id}`); load(); }} className="rounded-lg p-2 text-[#525A66] hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={async () => { await api.delete(`/admin/contact-messages/${msg.id}`); toast.success('Message deleted.'); await load(); refreshBadges?.(); }} className="rounded-lg p-2 text-[#525A66] hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                 </td>
               </tr>
             ))}
