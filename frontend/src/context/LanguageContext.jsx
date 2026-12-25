@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const TRANSLATIONS = {
   en: {
@@ -109,6 +109,10 @@ export function LanguageProvider({ children }) {
   };
 
   const toggleLang = () => setLang(lang === 'en' ? 'kh' : 'en');
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   return (
     <LanguageContext.Provider value={{ lang, setLang, toggleLang, t: TRANSLATIONS[lang] }}>

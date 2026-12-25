@@ -8,8 +8,9 @@
   --color-text-primary: #101828;
   --color-text-secondary: #737B87;
   --color-border-subtle: #E5EAF0;
-  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", "Kantumruy Pro", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", "Kantumruy Pro", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+  --font-khmer: "Kantumruy Pro", "Noto Sans Khmer", "Inter", system-ui, sans-serif;
 }
 
 :root {
@@ -38,6 +39,31 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Professional Khmer typography tuning */
+  html[lang="kh"],
+  html[lang="kh"] body {
+    font-family: var(--font-khmer);
+    letter-spacing: 0;
+  }
+
+  html[lang="kh"] h1,
+  html[lang="kh"] h2,
+  html[lang="kh"] h3,
+  html[lang="kh"] h4,
+  html[lang="kh"] .font-display {
+    font-family: var(--font-khmer);
+    letter-spacing: 0;
+    line-height: 1.38;
+  }
+
+  html[lang="kh"] p,
+  html[lang="kh"] a,
+  html[lang="kh"] button,
+  html[lang="kh"] span,
+  html[lang="kh"] li {
+    letter-spacing: 0;
   }
 }
 
