@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { CalendarCheck, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, Clock, ShieldCheck, X } from 'lucide-react';
 import api from '../services/api';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { extractApiError } from '../utils/formatters';
@@ -19,24 +20,85 @@ const PROJECT_TYPES = [
 const TIME_SLOTS = ['09:00 AM', '10:00 AM', '11:30 AM', '02:00 PM', '03:30 PM', '04:30 PM'];
 
 export function BookCallPage() {
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [confirmation, setConfirmation] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const stateProject = location.state?.project || null;
+  const queryTitle = searchParams.get('project') || '';
+  const queryType = searchParams.get('type') || '';
+  const queryCategory = searchParams.get('category') || '';
+  const queryTech = searchParams.get('tech') || '';
+
+  const initialReference = stateProject
+    ? stateProject
+    : queryTitle
+      ? {
+          title: queryTitle,
+          category: queryCategory,
+          technologies: queryTech ? queryTech.split(',').map((t) => t.trim()).filter(Boolean) : [],
+          project_type: PROJECT_TYPES.includes(queryType) ? queryType : 'Custom Web Application',
+          summary: '',
+        }
+      : null;
+
+  const [selectedProject, setSelectedProject] = useState(initialReference);
 
   useDocumentTitle('Book a Discovery Call — Agency.nv', 'Schedule a 30-minute discovery call with our team.');
 
   const today = new Date().toISOString().split('T')[0];
 
+  const buildPrefillDescription = (proj) => {
+    if (!proj) return '';
+    const techList = Array.isArray(proj.technologies) && proj.technologies.length > 0
+      ? ` (preferred stack: ${proj.technologies.join(', ')})`
+      : '';
+    const catPart = proj.category ? ` in the ${proj.category} category` : '';
+    return `Hi Agency.nv team,\n\nI would like to build a project similar to "${proj.title}"${catPart}${techList}.\n\nPlease reach out so we can discuss my specific goals, timeline, and budget.`;
+  };
+
+  const defaultType =
+    selectedProject?.project_type && PROJECT_TYPES.includes(selectedProject.project_type)
+      ? selectedProject.project_type
+      : PROJECT_TYPES[0];
+
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      project_type: PROJECT_TYPES[0],
+      project_type: defaultType,
       preferred_time: TIME_SLOTS[1],
+      project_description: buildPrefillDescription(selectedProject),
     },
   });
+
+  useEffect(() => {
+    if (selectedProject) {
+      setValue('project_type', defaultType);
+      setValue('project_description', buildPrefillDescription(selectedProject));
+      setFocus('full_name');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const clearSelectedProject = () => {
+    setSelectedProject(null);
+    setValue('project_type', PROJECT_TYPES[0]);
+    setValue('project_description', '');
+    if (searchParams.has('project')) {
+      searchParams.delete('project');
+      searchParams.delete('type');
+      searchParams.delete('category');
+      searchParams.delete('tech');
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
 
   const onSubmit = async (values) => {
     setErrorMsg('');
@@ -100,6 +162,31 @@ export function BookCallPage() {
                 {...register('website')}
                 className="hidden"
               />
+              {selectedProject && (
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5EAF0] border-l-4 border-l-[#2786E8] bg-[#F8FAFC] px-4 py-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
+                      <span className="text-[#737B87]">Project reference:</span>
+                      <span className="font-semibold text-[#101828]">{selectedProject.title}</span>
+                    </div>
+                    {Array.isArray(selectedProject.technologies) && selectedProject.technologies.length > 0 && (
+                      <div className="mt-1 text-[12.5px] text-[#737B87]">
+                        {selectedProject.technologies.slice(0, 5).join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearSelectedProject}
+                    className="shrink-0 rounded-lg p-1.5 text-[#737B87] transition hover:bg-[#E5EAF0]/60 hover:text-[#101828]"
+                    title="Remove reference"
+                    aria-label="Remove reference"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
               {errorMsg && (
                 <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-[14px] text-red-700">
                   {errorMsg}
