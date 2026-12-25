@@ -77,7 +77,7 @@ class SiteSettingController extends Controller
         }
 
         if ($request->hasFile('logo')) {
-            $request->validate(['logo' => ['image', 'max:2048']]);
+            $request->validate(['logo' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]);
             $current = SiteSetting::query()->where('key', 'logo_url')->value('value');
             $path = MediaUpload::storeImage($request, 'logo', 'branding', $current);
             SiteSetting::updateOrCreate(

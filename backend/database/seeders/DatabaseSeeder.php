@@ -22,11 +22,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $admin = User::updateOrCreate(
-            ['email' => 'admin@orbiq.co'],
+            ['email' => env('ADMIN_DEFAULT_EMAIL', 'admin@agency.nv')],
             [
                 'name' => 'Agency.nv Admin',
                 'role' => 'admin',
-                'password' => Hash::make('OrbiqAdmin123!'),
+                'password' => Hash::make(env('ADMIN_DEFAULT_PASSWORD', 'ChangeMeImmediately!')),
             ]
         );
 
