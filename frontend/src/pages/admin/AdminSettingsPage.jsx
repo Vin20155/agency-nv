@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Trash2, CheckCircle2, Lock } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { useSite } from '../../context/SiteContext';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { extractApiError } from '../../utils/formatters';
 
 export function AdminSettingsPage() {
+  const { logout } = useAuth();
   const { refreshSite } = useSite();
+  const navigate = useNavigate();
   const [settings, setSettings] = useState({});
   const [socials, setSocials] = useState([]);
   const [logoFile, setLogoFile] = useState(null);
   const [newSocial, setNewSocial] = useState({ platform: '', url: '' });
   const [saved, setSaved] = useState(false);
+  const [pwForm, setPwForm] = useState({
+    current_password: '',
+    new_password: '',
+    new_password_confirmation: '',
+  });
+  const [pwStatus, setPwStatus] = useState({ loading: false, error: '', success: '' });
 
   useDocumentTitle('Website Settings — Agency.nv Admin');
 
@@ -42,6 +53,29 @@ export function AdminSettingsPage() {
     setNewSocial({ platform: '', url: '' });
     await refreshSite();
     await load();
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setPwStatus({ loading: true, error: '', success: '' });
+    try {
+      const { data } = await api.post('/admin/change-password', pwForm);
+      setPwStatus({
+        loading: false,
+        error: '',
+        success: data.message || 'Password updated! Signing out...',
+      });
+      setTimeout(async () => {
+        await logout();
+        navigate('/admin/login');
+      }, 1200);
+    } catch (err) {
+      setPwStatus({
+        loading: false,
+        error: extractApiError(err, 'Could not update password.'),
+        success: '',
+      });
+    }
   };
 
   return (
@@ -115,6 +149,74 @@ export function AdminSettingsPage() {
           ))}
         </ul>
       </div>
+
+      <form onSubmit={handlePasswordChange} className="space-y-4 rounded-3xl border border-[#E5EAF0] bg-white p-6 sm:p-8">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#2786E8]">
+            <Lock className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="font-display text-[18px] font-semibold text-[#101828]">Change Admin Password</h2>
+            <p className="text-[13px] text-[#737B87]">
+              Updating your password signs out all active sessions for security.
+            </p>
+          </div>
+        </div>
+
+        {pwStatus.error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13.5px] text-red-700">
+            {pwStatus.error}
+          </div>
+        )}
+        {pwStatus.success && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13.5px] text-emerald-700">
+            <CheckCircle2 className="h-4 w-4" /> {pwStatus.success}
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-[13px] font-medium">Current Password</label>
+            <input
+              type="password"
+              required
+              value={pwForm.current_password}
+              onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })}
+              className="w-full rounded-xl border border-[#E5EAF0] px-3.5 py-2.5 text-[14px]"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13px] font-medium">New Password (min 8 chars)</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={pwForm.new_password}
+              onChange={(e) => setPwForm({ ...pwForm, new_password: e.target.value })}
+              className="w-full rounded-xl border border-[#E5EAF0] px-3.5 py-2.5 text-[14px]"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13px] font-medium">Confirm New Password</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={pwForm.new_password_confirmation}
+              onChange={(e) => setPwForm({ ...pwForm, new_password_confirmation: e.target.value })}
+              className="w-full rounded-xl border border-[#E5EAF0] px-3.5 py-2.5 text-[14px]"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={pwStatus.loading}
+          className="rounded-full bg-[#101828] px-7 py-2.5 text-[14px] font-semibold text-white transition hover:bg-[#2786E8] disabled:opacity-60"
+        >
+          {pwStatus.loading ? 'Updating...' : 'Update Password'}
+        </button>
+      </form>
     </div>
   );
 }

@@ -91,6 +91,15 @@ export function BookCallPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              {/* Honeypot field for spam bots */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                {...register('website')}
+                className="hidden"
+              />
               {errorMsg && (
                 <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-[14px] text-red-700">
                   {errorMsg}

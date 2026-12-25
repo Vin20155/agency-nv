@@ -41,6 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin-only Endpoints
     Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::post('/change-password', [AuthController::class, 'changePassword']);
         Route::get('/dashboard', [DashboardController::class, 'stats']);
 
         // Services

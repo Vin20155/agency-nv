@@ -11,6 +11,13 @@ class ContactMessageController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        // Honeypot spam trap: silently succeed without saving if filled by a bot
+        if ($request->filled('website')) {
+            return response()->json([
+                'message' => 'Thank you! Your message has been received. Our team will respond shortly.',
+            ], 201);
+        }
+
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],

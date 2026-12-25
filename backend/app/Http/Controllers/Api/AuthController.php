@@ -66,4 +66,31 @@ class AuthController extends Controller
             ],
         ]);
     }
+
+    public function changePassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['The current password is incorrect.'],
+            ]);
+        }
+
+        $user->update([
+            'password' => Hash::make($validated['new_password']),
+        ]);
+
+        // Revoke all active Sanctum tokens so old sessions cannot be reused
+        $user->tokens()->delete();
+
+        return response()->json([
+            'message' => 'Password updated successfully. All sessions have been signed out.',
+        ]);
+    }
 }

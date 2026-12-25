@@ -93,6 +93,15 @@ export function ContactPage() {
               )}
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                {/* Honeypot field for spam bots */}
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  {...register('website')}
+                  className="hidden"
+                />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-[13.5px] font-medium text-[#344054]">Full Name *</label>
