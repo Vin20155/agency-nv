@@ -127,7 +127,6 @@ export function Footer() {
           <p>© {year} {settings.site_name || 'Agency.nv'}. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link to="/book-call" className="transition hover:text-white">Book a Discovery Call</Link>
-            <Link to="/admin/login" className="transition hover:text-[#65A9ED]">Admin Portal</Link>
           </div>
         </div>
       </div>
