@@ -19,6 +19,7 @@ import {
   Legend,
 } from 'recharts';
 import api from '../../services/api';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDate } from '../../utils/formatters';
 
@@ -116,7 +117,9 @@ export function AdminDashboardPage() {
             </Link>
           </div>
           <div className="mt-4 divide-y divide-[#E5EAF0]">
-            {(stats?.recent_messages || []).map((msg) => (
+            {(stats?.recent_messages || []).length === 0 ? (
+              <AdminEmptyState title="No Data Found" description="No recent contact messages." />
+            ) : (stats?.recent_messages || []).map((msg) => (
               <div key={msg.id} className="flex items-start justify-between gap-3 py-3.5">
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-semibold text-[#101828]">{msg.full_name}</div>
@@ -140,7 +143,9 @@ export function AdminDashboardPage() {
             </Link>
           </div>
           <div className="mt-4 divide-y divide-[#E5EAF0]">
-            {(stats?.recent_bookings || []).map((b) => (
+            {(stats?.recent_bookings || []).length === 0 ? (
+              <AdminEmptyState title="No Data Found" description="No recent discovery bookings." />
+            ) : (stats?.recent_bookings || []).map((b) => (
               <div key={b.id} className="flex items-start justify-between gap-3 py-3.5">
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-semibold text-[#101828]">{b.full_name}</div>

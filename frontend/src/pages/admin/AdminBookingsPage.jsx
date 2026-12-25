@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Trash2, Eye } from 'lucide-react';
 import api from '../../services/api';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { formatDate } from '../../utils/formatters';
 
@@ -68,7 +69,9 @@ export function AdminBookingsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5EAF0]">
-            {bookings.map((b) => (
+            {bookings.length === 0 ? (
+              <tr><td colSpan={5}><AdminEmptyState title="No Data Found" description="No discovery bookings found." /></td></tr>
+            ) : bookings.map((b) => (
               <tr key={b.id} className="hover:bg-[#F8FBFF]">
                 <td className="px-6 py-4">
                   <div className="font-semibold text-[#101828]">{b.full_name}</div>

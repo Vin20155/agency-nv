@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { resolveMediaUrl } from '../../utils/media';
 import { extractApiError, parseListField } from '../../utils/formatters';
@@ -139,7 +140,9 @@ export function AdminPortfoliosPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5EAF0]">
-            {items.map((item) => (
+            {items.length === 0 ? (
+              <tr><td colSpan={5}><AdminEmptyState title="No Data Found" description="No portfolio projects found." /></td></tr>
+            ) : items.map((item) => (
               <tr key={item.id} className="hover:bg-[#F8FBFF]">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { extractApiError, formatDate } from '../../utils/formatters';
 
@@ -119,7 +120,9 @@ export function AdminBlogPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5EAF0]">
-            {posts.map((post) => (
+            {posts.length === 0 ? (
+              <tr><td colSpan={5}><AdminEmptyState title="No Data Found" description="No blog posts have been published yet." /></td></tr>
+            ) : posts.map((post) => (
               <tr key={post.id} className="hover:bg-[#F8FBFF]">
                 <td className="px-6 py-4 font-semibold text-[#101828]">{post.title}</td>
                 <td className="px-6 py-4 text-[#525A66]">{post.category?.name || '—'}</td>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Star } from 'lucide-react';
 import api from '../../services/api';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const EMPTY = { client_name: '', role: '', company: '', quote: '', rating: 5, is_sample: true, is_featured: true };
@@ -42,7 +43,11 @@ export function AdminTestimonialsPage() {
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
+        {items.length === 0 ? (
+          <div className="col-span-full rounded-3xl border border-[#E5EAF0] bg-white">
+            <AdminEmptyState title="No Data Found" description="No testimonials have been added yet." />
+          </div>
+        ) : items.map((item) => (
           <div key={item.id} className="flex flex-col rounded-3xl border border-[#E5EAF0] bg-white p-6">
             <div className="flex items-center justify-between">
               <div className="flex gap-0.5 text-amber-400">

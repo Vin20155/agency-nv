@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { ServiceIcon } from '../../components/ServiceIcon';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { extractApiError, parseListField } from '../../utils/formatters';
@@ -127,6 +128,8 @@ export function AdminServicesPage() {
           <tbody className="divide-y divide-[#E5EAF0]">
             {loading ? (
               <tr><td colSpan={5} className="px-6 py-10 text-center text-[#737B87]">Loading services...</td></tr>
+            ) : items.length === 0 ? (
+              <tr><td colSpan={5}><AdminEmptyState title="No Data Found" description="No services have been added yet." /></td></tr>
             ) : items.map((item) => (
               <tr key={item.id} className="hover:bg-[#F8FBFF]">
                 <td className="px-6 py-4">

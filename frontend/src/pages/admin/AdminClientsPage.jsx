@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import api from '../../services/api';
 import { BrandMark } from '../../components/BrandMark';
+import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 export function AdminClientsPage() {
@@ -50,7 +51,11 @@ export function AdminClientsPage() {
       </form>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
+        {items.length === 0 ? (
+          <div className="col-span-full rounded-3xl border border-[#E5EAF0] bg-white">
+            <AdminEmptyState title="No Data Found" description="No client brands have been added yet." />
+          </div>
+        ) : items.map((item) => (
           <div key={item.id} className="flex items-center justify-between rounded-2xl border border-[#E5EAF0] bg-white px-5 py-4">
             <BrandMark client={item} />
             <button onClick={async () => { await api.delete(`/admin/clients/${item.id}`); load(); }} className="rounded-lg p-2 text-[#737B87] hover:bg-red-50 hover:text-red-600">
