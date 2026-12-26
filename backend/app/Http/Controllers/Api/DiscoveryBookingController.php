@@ -14,6 +14,8 @@ class DiscoveryBookingController extends Controller
     {
         // Honeypot spam trap: silently succeed without saving if filled by a bot
         if ($request->filled('website')) {
+            TelegramNotifier::notifySpamBlocked('Discovery Booking Form', $request);
+
             return response()->json([
                 'message' => 'Your discovery call request has been submitted with status Pending.',
             ], 201);

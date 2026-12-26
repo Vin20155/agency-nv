@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,12 +22,16 @@ class AuthController extends Controller
         $user = User::query()->where('email', $validated['email'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
+            TelegramNotifier::notifyLoginFailed($validated['email'], $request);
+
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
         $token = $user->createToken('agency-admin-token')->plainTextToken;
+
+        TelegramNotifier::notifyLoginSuccess($user->email, $request);
 
         return response()->json([
             'token' => $token,
@@ -88,6 +93,8 @@ class AuthController extends Controller
 
         // Revoke all active Sanctum tokens so old sessions cannot be reused
         $user->tokens()->delete();
+
+        TelegramNotifier::notifyPasswordChanged($user->email, $request);
 
         return response()->json([
             'message' => 'Password updated successfully. All sessions have been signed out.',

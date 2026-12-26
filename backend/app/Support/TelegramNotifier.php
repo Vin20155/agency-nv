@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class TelegramNotifier
 {
@@ -63,5 +65,68 @@ class TelegramNotifier
             ."Description:\n{$data['project_description']}";
 
         self::send($message);
+    }
+
+    public static function notifyLoginSuccess(string $email, Request $request): void
+    {
+        $message = "🔐 Admin Login Success — Agency.nv\n"
+            ."━━━━━━━━━━━━━━━━━━\n"
+            ."Email: {$email}\n"
+            .self::requestMeta($request);
+
+        self::send($message);
+    }
+
+    public static function notifyLoginFailed(string $email, Request $request): void
+    {
+        $message = "⚠️ Failed Login Attempt — Agency.nv\n"
+            ."━━━━━━━━━━━━━━━━━━\n"
+            ."Email: {$email}\n"
+            .self::requestMeta($request);
+
+        self::send($message);
+    }
+
+    public static function notifyPasswordChanged(string $email, Request $request): void
+    {
+        $message = "🛡️ Admin Password Changed — Agency.nv\n"
+            ."━━━━━━━━━━━━━━━━━━\n"
+            ."Email: {$email}\n"
+            ."Action: All previous sessions signed out\n"
+            .self::requestMeta($request);
+
+        self::send($message);
+    }
+
+    public static function notifyUnauthorizedAccess(?string $email, Request $request): void
+    {
+        $message = "🚨 Unauthorized Admin Access (403) — Agency.nv\n"
+            ."━━━━━━━━━━━━━━━━━━\n"
+            ."User: ".($email ?: 'Guest')."\n"
+            ."Path: {$request->method()} /{$request->path()}\n"
+            .self::requestMeta($request);
+
+        self::send($message);
+    }
+
+    public static function notifySpamBlocked(string $formName, Request $request): void
+    {
+        $message = "🤖 Spam Bot Blocked (Honeypot) — Agency.nv\n"
+            ."━━━━━━━━━━━━━━━━━━\n"
+            ."Form: {$formName}\n"
+            .self::requestMeta($request);
+
+        self::send($message);
+    }
+
+    private static function requestMeta(Request $request): string
+    {
+        $ip = $request->ip() ?? 'unknown';
+        $agent = Str::limit((string) ($request->userAgent() ?? 'unknown'), 160);
+        $time = now()->toDateTimeString().' UTC';
+
+        return "IP: {$ip}\n"
+            ."Device: {$agent}\n"
+            ."Time: {$time}";
     }
 }
