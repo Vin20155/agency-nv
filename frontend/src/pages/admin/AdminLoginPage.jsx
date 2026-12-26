@@ -65,7 +65,7 @@ export function AdminLoginPage() {
             <input
               type="email"
               {...register('email', { required: 'Email is required' })}
-              placeholder="admin@agency.nv"
+              placeholder="Enter your email"
               className="w-full rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] px-4 py-3 text-[14.5px] outline-none focus:border-[#2786E8] focus:bg-white"
             />
             {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
