@@ -2,10 +2,17 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
-import { AvatarBadge } from './AvatarBadge';
 import { useSite } from '../context/SiteContext';
 import { useLanguage } from '../context/LanguageContext';
+import { resolveMediaUrl } from '../utils/media';
+
+function DropMark() {
+  return (
+    <svg viewBox="0 0 24 28" fill="none" className="h-[26px] w-[20px] shrink-0" aria-hidden="true">
+      <path d="M12 2C9 7 3 13 3 18a9 9 0 0018 0c0-5-6-11-9-16Z" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
 
 export function Navbar() {
   const { settings } = useSite();
@@ -48,21 +55,38 @@ export function Navbar() {
     }
   };
 
+  const siteName = settings.site_name || 'Agency.nv';
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 lg:px-8">
-      <div
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-2.5 transition-all duration-300 sm:px-6 ${
-          scrolled
-            ? 'bg-white/85 shadow-[0_14px_38px_-14px_rgba(16,24,40,0.14)] ring-1 ring-[#E5EAF0]/90 backdrop-blur-xl'
-            : 'glass-pill'
-        }`}
-      >
-        <Link to="/" className="flex items-center gap-2 focus:outline-none">
-          <BrandLogo name={settings.site_name} logoUrl={settings.logo_url} />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'border-b border-white/15 bg-[#0f191e]/75 backdrop-blur-xl'
+          : 'border-b border-white/15 bg-[#10191a]/20 backdrop-blur-md'
+      }`}
+    >
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
+        {/* Left: Rain Atlas Drop + Agency.nv */}
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 text-[24px] font-semibold tracking-[-0.04em] text-white transition hover:opacity-90"
+        >
+          {settings.logo_url ? (
+            <img
+              src={resolveMediaUrl(settings.logo_url)}
+              alt={siteName}
+              className="h-8 w-auto object-contain"
+            />
+          ) : (
+            <>
+              <DropMark />
+              <span className="font-display leading-none">{siteName.toLowerCase()}</span>
+            </>
+          )}
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+        {/* Center: Clean minimal navigation */}
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {navItems.map((item) => {
             const isActive =
               (item.to === '/work' && location.pathname.startsWith('/work')) ||
@@ -74,8 +98,8 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 onClick={(e) => handleNavClick(e, item)}
-                className={`text-[14px] font-medium transition-colors ${
-                  isActive ? 'text-[#2786E8]' : 'text-[#525A66] hover:text-[#101828]'
+                className={`text-[15px] font-medium transition-colors ${
+                  isActive ? 'text-white' : 'text-white/75 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -84,14 +108,14 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Language Switch + CTA */}
+        {/* Right: EN/KH Switch + Book Call pill */}
         <div className="hidden items-center gap-3 md:flex">
-          <div className="inline-flex items-center rounded-full border border-[#D8E2EE] bg-white/90 p-0.5 text-[11.5px] font-semibold">
+          <div className="inline-flex items-center rounded-full border border-white/20 bg-white/10 p-0.5 text-[11.5px] font-semibold backdrop-blur-md">
             <button
               type="button"
               onClick={() => setLang('en')}
               className={`rounded-full px-2.5 py-1 transition ${
-                lang === 'en' ? 'bg-[#2786E8] text-white' : 'text-[#525A66] hover:text-[#101828]'
+                lang === 'en' ? 'bg-white text-[#102024]' : 'text-white/75 hover:text-white'
               }`}
               aria-label="Switch to English"
             >
@@ -101,7 +125,7 @@ export function Navbar() {
               type="button"
               onClick={() => setLang('kh')}
               className={`rounded-full px-2.5 py-1 transition ${
-                lang === 'kh' ? 'bg-[#2786E8] text-white' : 'text-[#525A66] hover:text-[#101828]'
+                lang === 'kh' ? 'bg-white text-[#102024]' : 'text-white/75 hover:text-white'
               }`}
               aria-label="Switch to Khmer"
             >
@@ -111,19 +135,18 @@ export function Navbar() {
 
           <Link
             to="/book-call"
-            className="group inline-flex items-center gap-2.5 rounded-full border border-[#D8E2EE] bg-white py-1.5 pl-1.5 pr-4 text-[13.5px] font-medium text-[#101828] shadow-[0_2px_10px_rgba(16,24,40,0.04)] transition-all hover:border-[#2786E8]/50 hover:shadow-[0_6px_20px_-6px_rgba(39,134,232,0.28)]"
+            className="inline-flex h-[42px] items-center justify-center rounded-full bg-[#f4f5ec] px-5 text-[14px] font-semibold text-[#102024] transition hover:-translate-y-0.5 hover:bg-white"
           >
-            <AvatarBadge size="sm" />
-            <span>{t.nav.bookCall}</span>
+            {t.nav.bookCall}
           </Link>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
             onClick={() => setLang(lang === 'en' ? 'kh' : 'en')}
-            className="rounded-full border border-[#E5EAF0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#2786E8]"
+            className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md"
             aria-label="Toggle language"
           >
             {lang === 'en' ? 'KH' : 'EN'}
@@ -131,7 +154,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5EAF0] bg-white/90 text-[#101828] transition hover:bg-[#EAF4FF]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >
@@ -144,11 +167,11 @@ export function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="mx-auto mt-3 max-w-5xl overflow-hidden rounded-3xl border border-[#E5EAF0] bg-white/95 p-5 shadow-xl backdrop-blur-xl md:hidden"
+            className="mx-3 mb-3 overflow-hidden rounded-2xl border border-white/20 bg-[#12232b]/92 p-4 backdrop-blur-2xl md:hidden"
           >
             <div className="flex flex-col gap-1">
               {navItems.map((item) => (
@@ -156,25 +179,24 @@ export function Navbar() {
                   key={item.to}
                   to={item.to}
                   onClick={(e) => handleNavClick(e, item)}
-                  className="rounded-xl px-4 py-3 text-[15px] font-medium text-[#101828] transition hover:bg-[#EAF4FF] hover:text-[#2786E8]"
+                  className="rounded-xl px-4 py-3 text-[15px] font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
                 >
                   {item.label}
                 </Link>
               ))}
               <Link
                 to="/services"
-                className="rounded-xl px-4 py-3 text-[15px] font-medium text-[#101828] transition hover:bg-[#EAF4FF] hover:text-[#2786E8]"
+                className="rounded-xl px-4 py-3 text-[15px] font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
               >
                 {t.nav.services}
               </Link>
             </div>
-            <div className="mt-4 border-t border-[#E5EAF0] pt-4">
+            <div className="mt-3 border-t border-white/15 pt-3">
               <Link
                 to="/book-call"
-                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#2786E8] px-5 py-3 text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#1B6BC4]"
+                className="ra-btn-accent flex w-full items-center justify-center rounded-full px-5 py-3 text-[14.5px] font-semibold"
               >
-                <AvatarBadge size="sm" />
-                <span>{t.nav.bookCall}</span>
+                {t.nav.bookCall}
               </Link>
             </div>
           </motion.div>

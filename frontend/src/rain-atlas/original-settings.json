@@ -1,0 +1,21 @@
+{
+  "params": {
+    "blur": 0.56,
+    "bright": 1,
+    "disperse": 0.5,
+    "dropSize": 1.2,
+    "grain": 0,
+    "intensity": 1,
+    "lightning": 9,
+    "mist": 0.38,
+    "parallax": 1,
+    "refract": 1.35,
+    "renderScale": 1,
+    "scale": 1,
+    "specular": 1.15,
+    "speed": 2.4,
+    "trail": 1.5,
+    "wind": 0.45,
+    "zoom": 1.08
+  }
+}

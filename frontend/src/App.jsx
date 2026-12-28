@@ -30,6 +30,7 @@ const AdminClientsPage = lazy(() => import('./pages/admin/AdminClientsPage').the
 const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage').then((m) => ({ default: m.AdminMessagesPage })));
 const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage').then((m) => ({ default: m.AdminBookingsPage })));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage })));
+const RainAtlasPreview = lazy(() => import('./rain-atlas/WorkspaceApp'));
 
 function LoadingFallback() {
   return (
@@ -63,6 +64,9 @@ export default function App() {
 
               {/* Admin Login */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
+
+              {/* Rain Atlas Design Preview (isolated, lazy-loaded) */}
+              <Route path="/rain-atlas" element={<RainAtlasPreview />} />
 
               {/* Protected Admin Dashboard */}
               <Route
